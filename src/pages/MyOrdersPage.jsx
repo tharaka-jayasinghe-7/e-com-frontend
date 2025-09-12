@@ -8,22 +8,23 @@ const MyOrdersPage = () => {
   const [selectedOrder, setSelectedOrder] = useState(null);
 
   // Filter orders based on selected status
-  const filteredOrders = selectedStatus === "all" 
-    ? orders 
-    : orders.filter(order => order.status.toLowerCase() === selectedStatus);
+  const filteredOrders =
+    selectedStatus === "all"
+      ? orders
+      : orders.filter((order) => order.status.toLowerCase() === selectedStatus);
 
   // Get status icon
   const getStatusIcon = (status) => {
     switch (status.toLowerCase()) {
-      case 'delivered':
+      case "delivered":
         return <CheckCircle className="h-5 w-5" />;
-      case 'shipped':
+      case "shipped":
         return <Truck className="h-5 w-5" />;
-      case 'processing':
+      case "processing":
         return <Package className="h-5 w-5" />;
-      case 'pending':
+      case "pending":
         return <Clock className="h-5 w-5" />;
-      case 'cancelled':
+      case "cancelled":
         return <XCircle className="h-5 w-5" />;
       default:
         return <Package className="h-5 w-5" />;
@@ -39,7 +40,9 @@ const MyOrdersPage = () => {
         <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
           <div className="p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Order Details</h2>
+              <h2 className="text-2xl font-bold text-gray-900">
+                Order Details
+              </h2>
               <button
                 onClick={onClose}
                 className="text-gray-500 hover:text-gray-700"
@@ -61,7 +64,11 @@ const MyOrdersPage = () => {
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Status</p>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(
+                      order.status
+                    )}`}
+                  >
                     {getStatusIcon(order.status)}
                     <span className="ml-1">{order.status}</span>
                   </span>
@@ -84,7 +91,10 @@ const MyOrdersPage = () => {
               <h3 className="text-lg font-semibold mb-4">Items Ordered</h3>
               <div className="space-y-4">
                 {order.items.map((item) => (
-                  <div key={item.id} className="flex items-center space-x-4 border rounded-lg p-4">
+                  <div
+                    key={item.id}
+                    className="flex items-center space-x-4 border rounded-lg p-4"
+                  >
                     <img
                       src={item.image}
                       alt={item.name}
@@ -92,8 +102,12 @@ const MyOrdersPage = () => {
                     />
                     <div className="flex-1">
                       <h4 className="font-medium text-gray-900">{item.name}</h4>
-                      <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
-                      <p className="font-semibold text-teal-600">${item.price}</p>
+                      <p className="text-sm text-gray-600">
+                        Quantity: {item.quantity}
+                      </p>
+                      <p className="font-semibold text-teal-600">
+                        ${item.price}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -106,7 +120,10 @@ const MyOrdersPage = () => {
               <div className="bg-gray-50 rounded-lg p-4">
                 <p className="font-medium">{order.shippingAddress.name}</p>
                 <p>{order.shippingAddress.street}</p>
-                <p>{order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.zipCode}</p>
+                <p>
+                  {order.shippingAddress.city}, {order.shippingAddress.state}{" "}
+                  {order.shippingAddress.zipCode}
+                </p>
                 <p>{order.shippingAddress.country}</p>
               </div>
             </div>
@@ -131,11 +148,41 @@ const MyOrdersPage = () => {
             <nav className="-mb-px flex space-x-8">
               {[
                 { key: "all", label: "All Orders", count: orders.length },
-                { key: "pending", label: "Pending", count: orders.filter(o => o.status.toLowerCase() === "pending").length },
-                { key: "processing", label: "Processing", count: orders.filter(o => o.status.toLowerCase() === "processing").length },
-                { key: "shipped", label: "Shipped", count: orders.filter(o => o.status.toLowerCase() === "shipped").length },
-                { key: "delivered", label: "Delivered", count: orders.filter(o => o.status.toLowerCase() === "delivered").length },
-                { key: "cancelled", label: "Cancelled", count: orders.filter(o => o.status.toLowerCase() === "cancelled").length }
+                {
+                  key: "pending",
+                  label: "Pending",
+                  count: orders.filter(
+                    (o) => o.status.toLowerCase() === "pending"
+                  ).length,
+                },
+                {
+                  key: "processing",
+                  label: "Processing",
+                  count: orders.filter(
+                    (o) => o.status.toLowerCase() === "processing"
+                  ).length,
+                },
+                {
+                  key: "shipped",
+                  label: "Shipped",
+                  count: orders.filter(
+                    (o) => o.status.toLowerCase() === "shipped"
+                  ).length,
+                },
+                {
+                  key: "delivered",
+                  label: "Delivered",
+                  count: orders.filter(
+                    (o) => o.status.toLowerCase() === "delivered"
+                  ).length,
+                },
+                {
+                  key: "cancelled",
+                  label: "Cancelled",
+                  count: orders.filter(
+                    (o) => o.status.toLowerCase() === "cancelled"
+                  ).length,
+                },
               ].map((tab) => (
                 <button
                   key={tab.key}
@@ -157,8 +204,12 @@ const MyOrdersPage = () => {
         {filteredOrders.length === 0 ? (
           <div className="text-center py-12">
             <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No orders found</h3>
-            <p className="text-gray-600 mb-6">You haven't placed any orders yet.</p>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              No orders found
+            </h3>
+            <p className="text-gray-600 mb-6">
+              You haven't placed any orders yet.
+            </p>
             <Link
               to="/all-products"
               className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md text-white bg-teal-600 hover:bg-teal-700"
@@ -169,21 +220,37 @@ const MyOrdersPage = () => {
         ) : (
           <div className="space-y-6">
             {filteredOrders.map((order) => (
-              <div key={order.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div
+                key={order.id}
+                className="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
+              >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center space-x-4">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{order.id}</h3>
-                      <p className="text-sm text-gray-600">{formatDate(order.orderDate)}</p>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {order.id}
+                      </h3>
+                      <p className="text-sm text-gray-600">
+                        {formatDate(order.orderDate)}
+                      </p>
                     </div>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(
+                        order.status
+                      )}`}
+                    >
                       {getStatusIcon(order.status)}
                       <span className="ml-1">{order.status}</span>
                     </span>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-semibold text-gray-900">${order.total}</p>
-                    <p className="text-sm text-gray-600">{order.items.length} item{order.items.length > 1 ? 's' : ''}</p>
+                    <p className="text-lg font-semibold text-gray-900">
+                      ${order.total}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      {order.items.length} item
+                      {order.items.length > 1 ? "s" : ""}
+                    </p>
                   </div>
                 </div>
 
@@ -234,9 +301,9 @@ const MyOrdersPage = () => {
       </div>
 
       {/* Order Detail Modal */}
-      <OrderDetailModal 
-        order={selectedOrder} 
-        onClose={() => setSelectedOrder(null)} 
+      <OrderDetailModal
+        order={selectedOrder}
+        onClose={() => setSelectedOrder(null)}
       />
     </div>
   );
