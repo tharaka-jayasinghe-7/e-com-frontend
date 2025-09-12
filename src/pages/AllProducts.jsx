@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, Filter, Grid, List, ChevronDown } from "lucide-react";
 import ProductCard from "../components/ui/ProductCard";
-import { products } from "../data/products";
+import { productApi } from "../services/api";
 
 const AllProducts = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -10,6 +10,10 @@ const AllProducts = () => {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
   const [showFilters, setShowFilters] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState(["All"]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const viewMode = "grid";
 
   // Effect to handle URL parameters
@@ -17,7 +21,8 @@ const AllProducts = () => {
     const categoryParam = searchParams.get("category");
     if (categoryParam) {
       // Capitalize first letter to match category format
-      const formattedCategory = categoryParam.charAt(0).toUpperCase() + categoryParam.slice(1);
+      const formattedCategory =
+        categoryParam.charAt(0).toUpperCase() + categoryParam.slice(1);
       setSelectedCategory(formattedCategory);
     } else {
       // If no category parameter, show all products
@@ -25,11 +30,30 @@ const AllProducts = () => {
     }
   }, [searchParams]);
 
-  // Get unique categories
-  const categories = [
-    "All",
-    ...new Set(products.map((product) => product.category)),
-  ];
+  // Fetch products and categories from API
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const [productsData, categoriesData] = await Promise.all([
+          productApi.getAllProducts(),
+          productApi.getCategories(),
+        ]);
+
+        setProducts(productsData.products);
+        setCategories(categoriesData);
+      } catch (err) {
+        setError("Failed to load products. Please try again later.");
+        console.error("Error fetching data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   // Filter and sort products
   const filteredProducts = products
@@ -55,6 +79,39 @@ const AllProducts = () => {
           return 0;
       }
     });
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading products...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-red-500 text-6xl mb-4">⚠️</div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Oops! Something went wrong
+          </h2>
+          <p className="text-gray-600 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-teal-500 text-white px-6 py-2 rounded-lg hover:bg-teal-600 transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

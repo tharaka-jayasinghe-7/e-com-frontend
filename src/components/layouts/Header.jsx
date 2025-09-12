@@ -2,11 +2,12 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Search, User, Menu, X, ChevronDown } from "lucide-react";
 import Cart from "../ui/Cart";
-import { categories } from "../../data/products";
+import { productApi } from "../../services/api";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
+  const [categories, setCategories] = useState(["All"]);
   const accountDropdownRef = useRef(null);
 
   useEffect(() => {
@@ -25,14 +26,21 @@ const Header = () => {
     };
   }, []);
 
-  // Create navigation array with All and product categories
-  const navigation = [
-    { name: "All", href: "/all-products" },
-    ...categories.map(category => ({
-      name: category.name,
-      href: `/all-products?category=${category.name.toLowerCase()}`
-    }))
-  ];
+  // Fetch categories from API
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const categoriesData = await productApi.getCategories();
+        setCategories(categoriesData);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+        // Keep default categories if API fails
+        setCategories(["All"]);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
@@ -98,7 +106,7 @@ const Header = () => {
                     <button className="w-full text-left px-4 py-2 text-gray-700 hover:bg-teal-500 hover:text-white transition-colors">
                       View Profile
                     </button>
-                    <Link 
+                    <Link
                       to="/my-orders"
                       className="w-full text-left px-4 py-2 text-gray-700 hover:bg-teal-500 hover:text-white transition-colors block"
                       onClick={() => setIsAccountDropdownOpen(false)}
@@ -133,13 +141,17 @@ const Header = () => {
         {/* Navigation */}
         <nav className="hidden md:block border-t border-gray-200">
           <div className="flex space-x-8 py-4">
-            {navigation.map((item) => (
+            {categories.map((category) => (
               <Link
-                key={item.name}
-                to={item.href}
-                className="text-gray-700 hover:text-teal-600 font-medium transition-colors"
+                key={category}
+                to={
+                  category === "All"
+                    ? "/all-products"
+                    : `/all-products?category=${encodeURIComponent(category)}`
+                }
+                className="text-gray-700 hover:text-teal-600 cursor-pointer font-medium transition-colors"
               >
-                {item.name}
+                {category}
               </Link>
             ))}
           </div>
@@ -161,14 +173,18 @@ const Header = () => {
       {isMenuOpen && (
         <div className="md:hidden bg-white border-t border-gray-200">
           <div className="px-4 py-2 space-y-2">
-            {navigation.map((item) => (
+            {categories.map((category) => (
               <Link
-                key={item.name}
-                to={item.href}
-                className="block py-2 text-gray-700 hover:text-teal-600 font-medium"
+                key={category}
+                to={
+                  category === "All"
+                    ? "/all-products"
+                    : `/all-products?category=${encodeURIComponent(category)}`
+                }
+                className="block py-2 text-gray-700 hover:text-teal-600 font-medium transition-colors"
                 onClick={() => setIsMenuOpen(false)}
               >
-                {item.name}
+                {category}
               </Link>
             ))}
             <Link

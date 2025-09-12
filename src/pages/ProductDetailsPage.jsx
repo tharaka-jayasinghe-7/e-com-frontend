@@ -3,17 +3,36 @@ import { useParams, Link } from "react-router-dom";
 import { Star, ShoppingCart, ArrowLeft } from "lucide-react";
 import { useCart } from "../contexts/CartContext";
 import { useToast } from "../contexts/ToastContext";
-import { products } from "../data/products";
+import { productApi } from "../services/api";
 
 const ProductDetailsPage = () => {
   const { id } = useParams();
   const { addToCart } = useCart();
   const { showToast } = useToast();
   const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const foundProduct = products.find((p) => p.id === parseInt(id));
-    setProduct(foundProduct);
+    const fetchProduct = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const foundProduct = await productApi.getProductById(id);
+        if (foundProduct) {
+          setProduct(foundProduct);
+        } else {
+          setError("Product not found");
+        }
+      } catch (err) {
+        setError("Failed to load product. Please try again later.");
+        console.error("Error fetching product:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProduct();
   }, [id]);
 
   const handleAddToCart = () => {
@@ -33,6 +52,39 @@ const ProductDetailsPage = () => {
       />
     ));
   };
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading product details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-red-500 text-6xl mb-4">⚠️</div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Product Not Found
+          </h2>
+          <p className="text-gray-600 mb-4">{error}</p>
+          <Link
+            to="/all-products"
+            className="bg-teal-500 text-white px-6 py-2 rounded-lg hover:bg-teal-600 transition-colors"
+          >
+            Browse All Products
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
