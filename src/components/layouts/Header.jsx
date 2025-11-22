@@ -2,13 +2,18 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Search, User, Menu, X, ChevronDown } from "lucide-react";
 import Cart from "../ui/Cart";
-import { productApi } from "../../services/api";
+import { useCategories } from "../../hooks/useApi";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false);
-  const [categories, setCategories] = useState(["All"]);
   const accountDropdownRef = useRef(null);
+
+  // Use the custom hook for cleaner code
+  const { data: categories, loading, error } = useCategories();
+
+  // Ensure categories is always an array
+  const safeCategories = categories || ["All"];
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -24,22 +29,6 @@ const Header = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, []);
-
-  // Fetch categories from API
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const categoriesData = await productApi.getCategories();
-        setCategories(categoriesData);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-        // Keep default categories if API fails
-        setCategories(["All"]);
-      }
-    };
-
-    fetchCategories();
   }, []);
 
   return (
@@ -141,7 +130,7 @@ const Header = () => {
         {/* Navigation */}
         <nav className="hidden md:block border-t border-gray-200">
           <div className="flex space-x-8 py-4">
-            {categories.map((category) => (
+            {safeCategories.map((category) => (
               <Link
                 key={category}
                 to={
@@ -173,7 +162,7 @@ const Header = () => {
       {isMenuOpen && (
         <div className="md:hidden bg-white border-t border-gray-200">
           <div className="px-4 py-2 space-y-2">
-            {categories.map((category) => (
+            {safeCategories.map((category) => (
               <Link
                 key={category}
                 to={

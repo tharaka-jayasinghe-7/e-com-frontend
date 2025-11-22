@@ -8,6 +8,8 @@ const CheckoutPage = () => {
   const { cartItems, getTotalItems, getTotalPrice } = useCart();
   const { showToast } = useToast();
 
+  const hasProducts = cartItems && cartItems.length > 0;
+
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -26,12 +28,86 @@ const CheckoutPage = () => {
     });
   };
 
+  const isFormValid = () => {
+    const {
+      firstName,
+      lastName,
+      email,
+      phone,
+      address,
+      city,
+      postalCode,
+      paymentMethod,
+    } = formData;
+
+    return [
+      firstName,
+      lastName,
+      email,
+      phone,
+      address,
+      city,
+      postalCode,
+      paymentMethod,
+    ].every((v) => v !== undefined && v !== null && String(v).trim() !== "");
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    showToast("Order placed successfully!");
-    // Here you would typically send the order to your backend
-    console.log("Order data:", { formData, cartItems, total: getTotalPrice() });
+
+    // quick client-side validation
+    if (!hasProducts) {
+      showToast("Please add at least one product to your cart.");
+      return;
+    }
+
+    if (!isFormValid()) {
+      showToast("Please fill all required fields.");
+      return;
+    }
+
+    // submit order to backend
+    (async () => {
+      try {
+        setIsSubmitting(true);
+        const payload = {
+          UserId: "123",
+          ProductIds: cartItems.map((i) => String(i.id)),
+          TotalAmount: parseFloat(total.toFixed(2)),
+          Status: "Pending",
+          FirstName: formData.firstName,
+          LastName: formData.lastName,
+          Email: formData.email,
+          PhoneNumber: formData.phone,
+          Address: formData.address,
+          City: formData.city,
+          PostalCode: formData.postalCode,
+          PaymentMethod: formData.paymentMethod === "cod" ? "Cash" : "Card",
+        };
+
+        const response = await fetch("/api/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          const text = await response.text();
+          throw new Error(`Order API error: ${response.status} ${text}`);
+        }
+
+        showToast("Order placed successfully!");
+        console.log("Order response:", await response.json());
+      } catch (error) {
+        console.error("Failed to place order:", error);
+        showToast("Failed to place order. Please try again.");
+      } finally {
+        setIsSubmitting(false);
+      }
+    })();
   };
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const subtotal = getTotalPrice();
   const shippingCost = subtotal > 50 ? 0 : 5.99;
@@ -190,10 +266,19 @@ const CheckoutPage = () => {
 
               <button
                 type="submit"
-                className="w-full bg-teal-500 hover:bg-teal-600 text-white py-3 rounded-lg font-semibold text-lg mt-6"
+                disabled={isSubmitting || !hasProducts || !isFormValid()}
+                className="w-full bg-teal-500 hover:bg-teal-600 text-white py-3 rounded-lg font-semibold text-lg mt-6 disabled:opacity-60"
               >
-                Place Order - ${total.toFixed(2)}
+                {isSubmitting
+                  ? "Placing Order..."
+                  : `Place Order - $${total.toFixed(2)}`}
               </button>
+
+              {!hasProducts && (
+                <p className="text-sm text-red-500 mt-2">
+                  Add at least one product to the cart to place an order.
+                </p>
+              )}
             </form>
           </div>
 

@@ -15,7 +15,6 @@ function Home() {
       <FeaturedProducts />
       <PromoBanners />
       <NewProducts />
-      <Footer />
     </main>
   );
 }
